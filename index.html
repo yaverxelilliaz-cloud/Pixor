@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PİXORA</title>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:#fafafa;
+}
+
+/* 🔥 SPLASH */
+#splash{
+  position:fixed;
+  inset:0;
+  background:white;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+/* PİXORA rotate */
+.logo{
+  font-size:5rem;
+  font-weight:bold;
+  color:#ff6600;
+  animation:rotateIn 1.5s ease forwards;
+}
+
+.logo span{color:black;}
+
+@keyframes rotateIn{
+  0%{transform:rotate(0deg) scale(0);opacity:0;}
+  100%{transform:rotate(360deg) scale(1);opacity:1;}
+}
+
+/* BY YAVER write animation */
+.by{
+  margin-top:20px;
+  font-size:1.5rem;
+  color:#555;
+  white-space:nowrap;
+  overflow:hidden;
+  width:0;
+  animation:write 2s 1.5s forwards;
+}
+
+@keyframes write{
+  from{width:0;}
+  to{width:140px;}
+}
+
+/* hide splash */
+.hide{
+  animation:fade 0.6s forwards;
+  animation-delay:4s;
+}
+
+@keyframes fade{
+  to{opacity:0;visibility:hidden;}
+}
+
+/* HEADER */
+header{
+  display:flex;
+  gap:10px;
+  padding:10px;
+  position:sticky;
+  top:0;
+  background:white;
+  z-index:10;
+}
+
+.logo-small{
+  font-weight:bold;
+  color:#ff6600;
+}
+
+/* SEARCH */
+.search{
+  flex:1;
+}
+
+.search input{
+  width:100%;
+  padding:10px;
+  border-radius:20px;
+  border:1px solid #ccc;
+}
+
+/* GRID */
+.grid{
+  column-count:5;
+  column-gap:10px;
+  padding:10px;
+}
+
+.pin{
+  break-inside:avoid;
+  margin-bottom:10px;
+  position:relative;
+  border-radius:15px;
+  overflow:hidden;
+}
+
+.pin img{
+  width:100%;
+  display:block;
+  cursor:pointer;
+}
+
+/* overlay */
+.overlay{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.3);
+  opacity:0;
+  display:flex;
+  justify-content:space-between;
+  padding:10px;
+}
+
+.pin:hover .overlay{opacity:1;}
+
+.btn{
+  width:40px;
+  height:40px;
+  border:none;
+  border-radius:50%;
+  cursor:pointer;
+}
+
+/* LIGHTBOX */
+#lightbox{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.9);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+#lightbox img{
+  max-width:90%;
+  max-height:90%;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 SPLASH -->
+<div id="splash" class="hide">
+  <div class="logo">PİXOR<span>A</span></div>
+  <div class="by">BY YAVER</div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-small">PİXORA</div>
+  <input id="search" class="search" placeholder="Axtar..." onkeyup="search()">
+</header>
+
+<!-- GRID -->
+<div class="grid" id="grid"></div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLB()">
+  <img id="lbimg">
+</div>
+
+<script>
+
+/* 140 şəkil */
+let all=[];
+
+for(let i=1;i<=140;i++){
+  all.push({
+    id:i,
+    url:`https://picsum.photos/id/${i+20}/600/800`
+  });
+}
+
+/* render */
+function render(list=all){
+  let g=document.getElementById("grid");
+  g.innerHTML="";
+
+  list.forEach(p=>{
+    g.innerHTML+=`
+    <div class="pin">
+
+      <img src="${p.url}" onclick="openImg('${p.url}')">
+
+      <div class="overlay">
+        <button class="btn">❤️</button>
+        <button class="btn" onclick="downloadImg('${p.url}')">⬇</button>
+        <button class="btn" onclick="share('${p.url}')">⋮</button>
+      </div>
+
+    </div>`;
+  });
+}
+
+/* search */
+function search(){
+  let q=document.getElementById("search").value.toLowerCase();
+  render(all.filter(x=>x.url.includes(q)));
+}
+
+/* open */
+function openImg(url){
+  document.getElementById("lightbox").style.display="flex";
+  document.getElementById("lbimg").src=url;
+}
+
+function closeLB(){
+  document.getElementById("lightbox").style.display="none";
+}
+
+/* download */
+async function downloadImg(url){
+  const res=await fetch(url);
+  const blob=await res.blob();
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="pixora.jpg";
+  a.click();
+}
+
+/* share */
+function share(url){
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(url)}`);
+}
+
+/* start */
+render();
+
+/* splash hide */
+setTimeout(()=>{
+  document.getElementById("splash").style.display="none";
+},4000);
+
+</script>
+
+</body>
+</html>
